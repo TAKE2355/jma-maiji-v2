@@ -489,6 +489,137 @@ input:focus,select:focus{border-color:var(--accent);}
 .rcp-sec{margin-top:6px;}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+<!--THEME:START-->
+<script>
+/* 表示モード（標準 / MetAir風）。端末ごとに保存し、全ページで共通 */
+(function(){
+  var K='nimbus_theme';
+  function get(){ try{ return localStorage.getItem(K)==='metair'?'metair':'std'; }catch(e){ return 'std'; } }
+  function apply(t){
+    var r=document.documentElement;
+    if(t==='metair') r.setAttribute('data-theme','metair'); else r.removeAttribute('data-theme');
+    var m=document.querySelector('meta[name="theme-color"]');
+    if(m){ if(!m.getAttribute('data-std')) m.setAttribute('data-std',m.getAttribute('content')||'');
+           m.setAttribute('content', t==='metair' ? '#ffffff' : m.getAttribute('data-std')); }
+    var bs=document.querySelectorAll('.thsw button');
+    for(var i=0;i<bs.length;i++){ var on=bs[i].getAttribute('data-t')===t;
+      bs[i].classList.toggle('on',on); bs[i].setAttribute('aria-pressed',on?'true':'false'); }
+  }
+  window.nimbusTheme={ get:get, set:function(t){ try{ localStorage.setItem(K,t); }catch(e){} apply(t); } };
+  apply(get());
+  document.addEventListener('DOMContentLoaded',function(){ apply(get()); });
+  window.addEventListener('storage',function(e){ if(e.key===K) apply(get()); });
+  /* パンくず：開いている分類名を表示（MetAir風のときだけ見える） */
+  document.addEventListener('DOMContentLoaded',function(){
+    var c=document.querySelector('.subrow .crumb span'), nav=document.querySelector('nav.cats');
+    if(!c||!nav) return;
+    function upd(){ var a=nav.querySelector('button.active');
+      var t=a?(a.id==='gear'?'設定':a.textContent.trim()):''; if(c.textContent!==t) c.textContent=t; }
+    new MutationObserver(upd).observe(nav,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+    upd();
+  });
+})();
+</script>
+<style id="theme-metair">
+/* 自動層：既存の色を白地系に読み替え */
+html[data-theme="metair"] .toggle-slider{background:#efefef}
+html[data-theme="metair"] .toggle-slider::before{background:#ffffff;box-shadow:none}
+html[data-theme="metair"] .btn-add{color:#000000}
+html[data-theme="metair"] .btn-del{color:#000000}
+html[data-theme="metair"] .btn-danger{color:#000000}
+html[data-theme="metair"] .btn-success{color:#000000}
+html[data-theme="metair"] .rc-avatar{color:#ffffff}
+html[data-theme="metair"] .slot-badge{background:#ffffff}
+html[data-theme="metair"] .iv-btn.sel{background:#ffffff}
+html[data-theme="metair"] .page-tab.active{color:#000000}
+html[data-theme="metair"] .page-tab-chosen{box-shadow:none}
+html[data-theme="metair"] .orient-btn.sel{color:#000000}
+html[data-theme="metair"] .stepper-btn:active{color:#000000}
+html[data-theme="metair"] .slot-assign-item.highlighted{background:#ffffff}
+html[data-theme="metair"] .slot-assign-num{color:#ffffff}
+html[data-theme="metair"] #send-log{background:#ffffff}
+html[data-theme="metair"] #toast{background:rgba(255,255,255,0.9);color:#000000}
+html[data-theme="metair"] ::-webkit-scrollbar-thumb{background:#efefef}
+html[data-theme="metair"] .rcp-chip:hover{border-color:#808080}
+html[data-theme="metair"] .rcp-chip.active{color:#000000}
+/* 手動層：MetAir に寄せる */
+
+/* ── 両モード共通：切替スイッチ ── */
+.thsw{display:inline-flex;align-items:center;flex:0 0 auto;margin-right:14px;white-space:nowrap;}
+.thsw button{background:var(--card2);color:var(--sub);border:1px solid var(--border);font-size:12.5px;padding:5px 10px;
+  font-weight:600;font-family:var(--font);cursor:pointer;letter-spacing:.05em;line-height:1.2;}
+.thsw button:first-child{border-radius:4px 0 0 4px;}
+.thsw button:last-child{border-radius:0 4px 4px 0;margin-left:-1px;}
+.thsw button.on{background:var(--text);border-color:var(--text);color:var(--bg);}
+/* ===== MetAir風（送信ページ）===== */
+html[data-theme="metair"]{
+  --bg:#ffffff;--card:#ffffff;--card2:#e6e6fa;--accent:#000000;--danger:#1e90ff;--success:#000000;--warn:#c05000;
+  --text:#000000;--sub:#000000;--border:#808080;--radius:0px;--font:"ＭＳ ゴシック","MS Gothic","Hiragino Kaku Gothic ProN","Hiragino Sans",sans-serif;color-scheme:light;
+}
+html[data-theme="metair"] body{background:#fff !important;color:#000 !important;font-family:"ＭＳ ゴシック","MS Gothic","Hiragino Kaku Gothic ProN","Hiragino Sans",sans-serif !important;
+  letter-spacing:.08em !important;-webkit-font-smoothing:auto;}
+html[data-theme="metair"] button,html[data-theme="metair"] select,html[data-theme="metair"] input,
+html[data-theme="metair"] textarea{font-family:"ＭＳ ゴシック","MS Gothic","Hiragino Kaku Gothic ProN","Hiragino Sans",sans-serif !important;letter-spacing:.08em;}
+html[data-theme="metair"] *{text-shadow:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;}
+html[data-theme="metair"] a{color:#0000ff;}
+html[data-theme="metair"] a:hover{background:#eecccc;}
+
+/* メニュー帯：升目、選択中は青反転。下に枠線（フレームの境目）*/
+html[data-theme="metair"] nav{background:#fff !important;border-bottom:6px solid #d4d4d4 !important;box-shadow:0 1px 0 #a0a0a0;
+  padding:8px 12px 10px !important;align-items:center;}
+html[data-theme="metair"] nav>button{background:#f0ffff !important;color:#000 !important;border:1px solid #000 !important;
+  border-radius:0 !important;margin-left:-1px;padding:0 26px !important;height:42px;font-size:16px !important;
+  font-weight:700 !important;letter-spacing:.08em !important;}
+html[data-theme="metair"] nav>button:first-of-type{margin-left:0;}
+html[data-theme="metair"] nav>button.active{background:#1e90ff !important;color:#fff !important;}
+html[data-theme="metair"] #status-text{color:#000 !important;font-size:16px !important;}
+html[data-theme="metair"] #status-dot{border:1px solid #000;}
+
+/* 中央の名称：systemName と同じ組み */
+html[data-theme="metair"] .radar-icon .radar-sweep,html[data-theme="metair"] .radar-icon .radar-bolt,
+html[data-theme="metair"] .radar-icon .radar-plane{display:none !important;animation:none !important;}
+html[data-theme="metair"] #nimbus-logo{font-family:"ＭＳ ゴシック","MS Gothic","Hiragino Kaku Gothic ProN","Hiragino Sans",sans-serif !important;color:#000 !important;font-weight:400 !important;
+  font-size:26.6667px !important;letter-spacing:.08em !important;margin-bottom:4px !important;display:flex;
+  justify-content:center;align-items:baseline;}
+html[data-theme="metair"] #nimbus-logo .nb-l,html[data-theme="metair"] #nimbus-logo .nb-r{display:none !important;}
+html[data-theme="metair"] #nimbus-logo::before{content:"航空気象配信";}
+html[data-theme="metair"] #nimbus-logo::after{content:"(NIMBUS)";font-size:18.6667px;font-weight:700;margin-left:8px;}
+html[data-theme="metair"] #nimbus-logo *{animation:none !important;}
+
+/* ボタン：OS標準の灰色 */
+html[data-theme="metair"] .btn,html[data-theme="metair"] .btn-sm,html[data-theme="metair"] .btn-danger,
+html[data-theme="metair"] .btn-primary,html[data-theme="metair"] .btn-outline,html[data-theme="metair"] .btn-add,
+html[data-theme="metair"] .btn-del,html[data-theme="metair"] .btn-edit,html[data-theme="metair"] .btn-success,
+html[data-theme="metair"] main button:not(.thsw button){
+  background:#efefef !important;color:#000 !important;border:2px outset #f4f4f4 !important;border-radius:0 !important;
+  outline:1px solid #767676;outline-offset:-1px;font-weight:400 !important;letter-spacing:.08em !important;box-shadow:none !important;}
+html[data-theme="metair"] .btn:active,html[data-theme="metair"] main button:active{border-style:inset !important;background:#e5e5e5 !important;}
+
+/* 枠：お知らせ欄（ラベンダー帯＋紫罫）*/
+html[data-theme="metair"] .card,html[data-theme="metair"] .rc-card,html[data-theme="metair"] .rc-form{
+  background:#fff !important;border:1px solid #9370db !important;border-radius:0 !important;}
+html[data-theme="metair"] .card-title{background:#e6e6fa !important;color:#000 !important;border-bottom:1px solid #9370db !important;
+  text-align:center;font-weight:700 !important;letter-spacing:.08em !important;text-transform:none;}
+html[data-theme="metair"] .row{border-bottom:1px solid #9370db !important;}
+html[data-theme="metair"] .rc-avatar{background:#87ceeb !important;color:#000 !important;border:1px solid #00bfff;}
+html[data-theme="metair"] .slot-badge{background:#f0ffff !important;color:#000 !important;border:1px solid #00bfff;border-radius:0 !important;}
+html[data-theme="metair"] .toggle-slider{background:#c0c0c0 !important;border-radius:0 !important;}
+html[data-theme="metair"] .toggle-slider::before{border-radius:0 !important;background:#efefef !important;border:1px solid #767676;}
+html[data-theme="metair"] .toggle input:checked+.toggle-slider{background:#1e90ff !important;}
+html[data-theme="metair"] input[type=number],html[data-theme="metair"] input[type=text],html[data-theme="metair"] input[type=email],
+html[data-theme="metair"] select{background:#fff !important;color:#000 !important;border:1px solid #767676 !important;border-radius:2px !important;}
+html[data-theme="metair"] input[type=range]{background:#c0c0c0 !important;}
+html[data-theme="metair"] input[type=range]::-webkit-slider-thumb{background:#efefef !important;border:1px solid #767676;border-radius:0 !important;}
+
+/* 表示切替（日本語 English と同じ）*/
+html[data-theme="metair"] .thsw{gap:12px;margin-right:16px;}
+html[data-theme="metair"] .thsw button{background:none !important;border:0 !important;outline:0;padding:0 !important;
+  font-size:16px !important;font-weight:400 !important;color:#0000ff !important;letter-spacing:.08em;cursor:pointer;}
+html[data-theme="metair"] .thsw button.on{color:#000 !important;cursor:default;}
+html[data-theme="metair"] .thsw button:not(.on):hover{background:#eecccc !important;text-decoration:underline;}
+
+</style>
+<!--THEME:END-->
 </head>
 <body>
 
@@ -497,7 +628,7 @@ input:focus,select:focus{border-color:var(--accent);}
   <button onclick="showTab('recipients',this)">受信者</button>
   <button onclick="showTab('settings',this)">設定</button>
   <div style="margin-left:auto;display:flex;align-items:center;padding:0 16px;white-space:nowrap;">
-    <span id="status-dot"></span><span id="status-text">未接続</span>
+    <!--THEME:SW--><!--ORIG:<span id="status-dot"></span>--><div class="thsw" role="group" aria-label="表示モード"><button type="button" data-t="std" onclick="nimbusTheme.set('std')">標準</button><button type="button" data-t="metair" onclick="nimbusTheme.set('metair')">MetAir風</button></div><span id="status-dot"></span><!--/THEME:SW--><span id="status-text">未接続</span>
   </div>
 </nav>
 <main id="main">
