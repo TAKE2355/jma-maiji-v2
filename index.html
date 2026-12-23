@@ -582,7 +582,7 @@ html[data-theme="metair"] #nimbus-logo{font-family:"ＭＳ ゴシック","MS Got
   font-size:26.6667px !important;letter-spacing:.08em !important;margin-bottom:4px !important;display:flex;
   justify-content:center;align-items:baseline;}
 html[data-theme="metair"] #nimbus-logo .nb-l,html[data-theme="metair"] #nimbus-logo .nb-r{display:none !important;}
-html[data-theme="metair"] #nimbus-logo::before{content:"航空気象配信";}
+html[data-theme="metair"] #nimbus-logo::before{content:"航空気象情報配信システム";}
 html[data-theme="metair"] #nimbus-logo::after{content:"(NIMBUS)";font-size:18.6667px;font-weight:700;margin-left:8px;}
 html[data-theme="metair"] #nimbus-logo *{animation:none !important;}
 
@@ -617,6 +617,17 @@ html[data-theme="metair"] .thsw button{background:none !important;border:0 !impo
   font-size:16px !important;font-weight:400 !important;color:#0000ff !important;letter-spacing:.08em;cursor:pointer;}
 html[data-theme="metair"] .thsw button.on{color:#000 !important;cursor:default;}
 html[data-theme="metair"] .thsw button:not(.on):hover{background:#eecccc !important;text-decoration:underline;}
+@media (max-width:600px){
+  html[data-theme="metair"] nav{flex-wrap:wrap;row-gap:6px;padding:6px 8px 8px !important;}
+  html[data-theme="metair"] nav>button{padding:0 14px !important;height:36px;font-size:14px !important;}
+  html[data-theme="metair"] nav .thsw{margin-left:auto;}
+  html[data-theme="metair"] #nimbus-logo{font-size:17px !important;letter-spacing:.04em !important;white-space:nowrap;}
+  html[data-theme="metair"] #nimbus-logo::after{font-size:12px;margin-left:4px;}
+}
+@media (max-width:600px){
+  html:not([data-theme="metair"]) nav{flex-wrap:wrap;}
+  html:not([data-theme="metair"]) nav .thsw{margin:6px 10px 6px auto;}
+}
 
 </style>
 <!--THEME:END-->

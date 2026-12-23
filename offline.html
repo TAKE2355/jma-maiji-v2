@@ -1039,7 +1039,7 @@ html[data-theme="metair"] #nimbus-logo{font-family:"ＭＳ ゴシック","MS Got
   font-size:26.6667px !important;line-height:1.2;letter-spacing:.08em !important;padding:12px 0 2px;margin:0 !important;
   display:flex !important;align-items:baseline;animation:none !important;filter:none !important;transform:none !important;}
 html[data-theme="metair"] #nimbus-logo .nb-l,html[data-theme="metair"] #nimbus-logo .nb-r{display:none !important;}
-html[data-theme="metair"] #nimbus-logo::before{content:"航空気象オフライン閲覧";order:0;}
+html[data-theme="metair"] #nimbus-logo::before{content:"航空気象情報閲覧システム";order:0;}
 html[data-theme="metair"] #nimbus-logo::after{content:"(NIMBUS)";order:1;font-size:18.6667px;font-weight:700;margin-left:8px;}
 html[data-theme="metair"] #nimbus-logo #moon{order:2;margin-left:12px;align-self:center;}
 html[data-theme="metair"] .hero .ver{display:none !important;}
@@ -1052,8 +1052,10 @@ html[data-theme="metair"] .hero .ver{display:none !important;}
   html[data-theme="metair"] header #catsel .btn{order:6;font-size:12px !important;padding:2px 5px !important;}
   html[data-theme="metair"] header #btn-int{order:7;font-size:12px !important;padding:2px 5px !important;margin:0;}
   html[data-theme="metair"] header .prog{order:8;flex:1 1 100%;}
-  html[data-theme="metair"] #nimbus-logo{font-size:18px !important;padding-top:6px;}
-  html[data-theme="metair"] #nimbus-logo::after{font-size:14px;}
+  html[data-theme="metair"] header .hero{flex-wrap:nowrap !important;gap:6px !important;}
+  html[data-theme="metair"] #nimbus-logo{font-size:16px !important;letter-spacing:.04em !important;padding-top:6px;white-space:nowrap;}
+  html[data-theme="metair"] #nimbus-logo::after{font-size:12px;margin-left:4px;}
+  html[data-theme="metair"] #nimbus-logo #moon{margin-left:6px;}
   html[data-theme="metair"] .radar-icon,html[data-theme="metair"] .radar-icon img,html[data-theme="metair"] .radar-icon svg{
     width:30px !important;height:30px !important;flex:0 0 30px !important;}
   html[data-theme="metair"] nav.cats button{height:36px;padding:0 10px !important;font-size:14px !important;}
@@ -1214,7 +1216,7 @@ html[data-theme="metair"] .thsw button:not(.on):hover{background:#eecccc !import
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VER="theme-261223";
+const APP_VER="theme-261223b";
 
 // ── 自動更新: サーバ上の版と違えばキャッシュを捨てて読み込み直す ──
 async function checkUpdate(){
