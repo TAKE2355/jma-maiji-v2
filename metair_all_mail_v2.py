@@ -1011,22 +1011,50 @@ NOWC_APS = {
 _APS_SHAPE = [(0,-13),(2,-9),(2,-2),(14,3),(14,6),(2,4),(2,10),(5,13),(5,15),(0,13),
               (-5,15),(-5,13),(-2,10),(-2,4),(-14,6),(-14,3),(-2,-2),(-2,-9)]
 
+# 4レターの置き場所（既定は飛行機マークの右。近くの空港と重なるものだけ変える）
+_APS_LABEL_SIDE = {"RORS": "l"}
+
+def _aps_label_font(size=15):
+    for p in ("/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+              "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+              "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"):
+        try:
+            return ImageFont.truetype(p, size)
+        except Exception:
+            continue
+    return ImageFont.load_default()
+
 def _nowc_draw_aps(im, region):
-    """空港の飛行機マークを最前面に半透明で描く（エコーで隠れないように）"""
+    """空港の飛行機マークと4レターを最前面に描く（エコーで隠れないように）"""
     try:
         if str(region or "JP").upper() == "JP":
             return im
         W, H = im.size
         ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         dr = ImageDraw.Draw(ov)
+        fnt = _aps_label_font(15)
         n = 0
-        for lat, lon in NOWC_APS.values():
+        for icao, (lat, lon) in NOWC_APS.items():
             x, y = _nowc_lonlat_to_xy(lon, lat, W, H, region)
             if x < -20 or y < -20 or x > W + 20 or y > H + 20:
                 continue
             pts = [(x + a, y + b) for a, b in _APS_SHAPE]
             dr.polygon(pts, fill=(0, 0, 0, 128), outline=(255, 255, 255, 128))
             n += 1
+            # 4レター：黒字に白フチ（どの色のエコーの上でも読める）。画面外の空港には付けない
+            if not (0 <= x < W and 0 <= y < H):
+                continue
+            side = _APS_LABEL_SIDE.get(icao, "r")
+            lx, anc = (x - 16, "rm") if side == "l" else (x + 16, "lm")
+            if side == "r" and lx + 44 > W:      # 右端で切れるなら左へ
+                lx, anc = x - 16, "rm"
+            elif side == "l" and lx - 44 < 0:
+                lx, anc = x + 16, "lm"
+            try:
+                dr.text((lx, y + 1), icao, font=fnt, anchor=anc, fill=(0, 0, 0, 235),
+                        stroke_width=2, stroke_fill=(255, 255, 255, 235))
+            except Exception:
+                dr.text((lx if anc == "lm" else lx - 34, y - 7), icao, fill=(0, 0, 0, 235))
         if n:
             im = Image.alpha_composite(im.convert("RGBA"), ov)
         return im
