@@ -1222,7 +1222,7 @@ html[data-theme="metair"] .radar-icon img{visibility:hidden !important;}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const APP_VER="theme-261223d";
+const APP_VER="dl-261223";
 
 // ── 自動更新: サーバ上の版と違えばキャッシュを捨てて読み込み直す ──
 async function checkUpdate(){
@@ -1455,7 +1455,7 @@ async function runCollection(b,dispatchOnly){
   const API='https://api.github.com/repos/'+cfg.repo+'/actions/workflows/offline_cache.yml/runs';
   try{
     let prev=0;
-    try{ const p=await (await fetch(API+'?per_page=1',{headers:H})).json();
+    try{ const p=await (await fetch(API+'?per_page=1&t='+Date.now(),{headers:H,cache:'no-store'})).json();
          prev=(p.workflow_runs&&p.workflow_runs[0])?p.workflow_runs[0].id:0; }catch(e){}
     const d=await fetch('https://api.github.com/repos/'+cfg.repo+
       '/actions/workflows/offline_cache.yml/dispatches',
@@ -1470,7 +1470,7 @@ async function runCollection(b,dispatchOnly){
     let runId=0;
     for(let i=0;i<20 && !runId;i++){
       await new Promise(r=>setTimeout(r,3000));
-      const p=await (await fetch(API+'?per_page=1',{headers:H})).json();
+      const p=await (await fetch(API+'?per_page=1&t='+Date.now(),{headers:H,cache:'no-store'})).json();
       const r0=p.workflow_runs&&p.workflow_runs[0];
       if(r0 && r0.id!==prev) runId=r0.id;
     }
@@ -1485,7 +1485,7 @@ async function runCollection(b,dispatchOnly){
     try{
       for(let i=0;i<240;i++){
         await new Promise(r=>setTimeout(r,5000));
-        const p=await (await fetch('https://api.github.com/repos/'+cfg.repo+'/actions/runs/'+runId,{headers:H})).json();
+        const p=await (await fetch('https://api.github.com/repos/'+cfg.repo+'/actions/runs/'+runId+'?t='+Date.now(),{headers:H,cache:'no-store'})).json();
         if(p.status==='completed') return p.conclusion==='success';
       }
     }finally{ clearInterval(tick); }
@@ -1547,38 +1547,74 @@ async function pendResume(){
   if(!cfg.pat||!cfg.repo) return;
   const HH={'Authorization':'token '+cfg.pat};
   const b=$('btn-update');
+  // 同じ収集を二重に待たない（起動時とボタン操作が重なった場合など）
+  if(PEND_WAIT===p.id) return;
+  PEND_WAIT=p.id;
   const t0=Date.now();
   traceAdd('resume '+p.id);
   try{
     for(let i=0;i<240;i++){
-      if(b && b.dataset.busy==='1') return;
+      // 新しい収集を依頼し直したら、古い待機はそちらに任せて抜ける
+      let cur=null;
+      try{ cur=JSON.parse(localStorage.getItem('nimbus_pend')||'null'); }catch(e){}
+      if(!cur || cur.id!==p.id) return;
+      // 他のダウンロード中は待つだけ（ここで抜けると、収集後のダウンロードが行われなくなる）
+      if(b && b.dataset.busy==='1'){ await new Promise(function(z){ setTimeout(z,3000); }); continue; }
       let r=null;
-      try{ r=await (await fetch('https://api.github.com/repos/'+cfg.repo+'/actions/runs/'+p.id,{headers:HH,cache:'no-store'})).json(); }catch(e){}
+      try{ r=await (await fetch('https://api.github.com/repos/'+cfg.repo+'/actions/runs/'+p.id+'?t='+Date.now(),{headers:HH,cache:'no-store'})).json(); }catch(e){}
       if(r && r.status==='completed'){
         traceAdd('run '+r.conclusion);
         try{ localStorage.removeItem('nimbus_pend'); }catch(e){}
-        if(r.conclusion==='success'){ try{ await update(true); }catch(e){} }
+        if(r.conclusion!=='success'){ try{ diag('収集が一部失敗しました。取得できた分を保存します'); }catch(e){} }
+        // この収集の開始時刻（UTC, YYYYMMDDHHMMSS）。これ以降に作られた一覧が見えるまで待ってからダウンロードする
+        const st=String(r.run_started_at||r.created_at||'').replace(/[^0-9]/g,'').slice(0,14);
+        try{ await update(true,{after:st}); }catch(e){}
         return;
       }
       if(b && b.dataset.busy!=='1'){
         const sec=Math.round((Date.now()-t0)/1000);
-        b.textContent='COLLECTING '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+'（再開）';
+        b.textContent='COLLECTING '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
       }
       await new Promise(function(z){ setTimeout(z,5000); });
     }
   }catch(e){}
+  finally{ if(PEND_WAIT===p.id) PEND_WAIT=0; }
+}
+let PEND_WAIT=0;
+
+// 収集直後は cache-ver.txt（GitHub Pages）の反映が1〜2分遅れ、古い一覧を掴んでしまう。
+// トークンのある端末では収集先ブランチの先頭SHAをAPIで直接解決する
+async function pickBase(){
+  try{
+    const c=JSON.parse(localStorage.getItem('metair_v2')||'{}');
+    if(c.pat){ const s=await freshBaseApi(); if(s) return s; }
+  }catch(e){}
+  return await freshBase();
 }
 
-async function update(quiet){
+async function update(quiet,opt){
   const b=$('btn-update'), pr=$('prog'), bar=pr.firstElementChild;
   const CATN=selectedCats().length;
   b.dataset.busy='1'; b.disabled=true; b.textContent=quiet?'AUTO SYNC…':'SYNCING…'; pr.style.display='block'; bar.style.width='0';
   try{
     const c=await caches.open(CACHE);
-    let SRC=await freshBase();
+    let SRC=await pickBase();
     let r=await fetch(SRC+'manifest.json?t='+Date.now(),{cache:'no-store'});
     if(!r.ok) throw new Error('manifest '+r.status);
     let mf=await r.json();
+    // 収集直後：新しい一覧が公開されるまで最大3分待つ（反映前の古い一覧で「取得済み」と誤判定しないため）
+    if(quiet && opt && opt.after){
+      for(let i=0;i<36 && mf && String(mf.generated_utc||'')<opt.after;i++){
+        b.textContent='WAITING DATA '+(i+1);
+        await new Promise(function(z){ setTimeout(z,5000); });
+        try{
+          SRC=await pickBase();
+          const r2=await fetch(SRC+'manifest.json?t='+Date.now(),{cache:'no-store'});
+          if(r2.ok) mf=await r2.json();
+        }catch(e){}
+      }
+      traceAdd('data '+(mf&&String(mf.generated_utc||'')<opt.after?'old':'new'));
+    }
     // ボタン操作のときは、データの新しさに関わらず必ず収集から始める
     if(!quiet){
       traceAdd('GET');
@@ -1588,7 +1624,7 @@ async function update(quiet){
       b.dataset.busy=''; b.disabled=false; pr.style.display='none';
       b.textContent=ok?'収集を依頼した':'GET IT NOW!!';
       try{ syncGetEnabled(); }catch(e){}
-      if(ok) setTimeout(function(){ try{ pendResume(); }catch(e){} }, 75000);
+      if(ok) setTimeout(function(){ try{ pendResume(); }catch(e){} }, 5000);
       return;
     }
     try{
